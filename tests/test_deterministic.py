@@ -109,7 +109,7 @@ def test_counterfactual_non_mutation():
     matches = [RequirementMatch(requirement_id=req_id, candidate_id=uuid.uuid4(), batch_id=uuid.uuid4(), match_type=MatchType.MISSING, similarity=0.0, evidence_strength=0.0, confidence=0.0)]
     import copy
     matches_copy = copy.deepcopy(matches)
-    res = cf.simulate(job, matches, 50.0)
+    res = cf.simulate(job, matches, 50.0, has_hard_failures=True)
     assert matches[0].similarity == matches_copy[0].similarity
     assert res.projected_score_changes
 

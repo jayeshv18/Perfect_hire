@@ -269,6 +269,9 @@ class CandidateProfileRepository:
         self.db.refresh(profile)
         return profile
 
+    def get_profile(self, candidate_id: str) -> CandidateProfile | None:
+        return self.db.execute(select(CandidateProfile).where(CandidateProfile.candidate_id == candidate_id)).scalar_one_or_none()
+
     def save_skills(self, candidate_id: str, skills: list[CandidateSkill]) -> None:
         from app.database.models import CandidateSkillRecord, Skill
         
@@ -432,6 +435,9 @@ class CounterfactualRepository:
         self.db.refresh(analysis)
         return analysis
 
+    def get_counterfactual(self, result_id: str) -> CounterfactualAnalysis | None:
+        return self.db.execute(select(CounterfactualAnalysis).where(CounterfactualAnalysis.result_id == result_id)).scalar_one_or_none()
+
 
 class InterviewRepository:
     def __init__(self, db: Session) -> None:
@@ -448,13 +454,20 @@ class InterviewRepository:
                     interview_id=interview.interview_id,
                     question=question.get("question", ""),
                     category=question.get("category", "TECHNICAL"),
-                    source=question.get("source", "demo"),
+                    source=question.get("source", "generated"),
                     difficulty=question.get("difficulty", "medium"),
                 )
             )
         self.db.commit()
         self.db.refresh(interview)
         return interview
+
+    def get_interview_set(self, candidate_id: str) -> InterviewSet | None:
+        # Get result first to find the interview set
+        result = self.db.execute(select(CompatibilityResult).where(CompatibilityResult.candidate_id == candidate_id)).scalars().first()
+        if not result:
+            return None
+        return self.db.execute(select(InterviewSet).where(InterviewSet.result_id == result.result_id)).scalar_one_or_none()
 
 
 class BatchResultRepository:

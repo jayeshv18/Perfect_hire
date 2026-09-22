@@ -32,9 +32,7 @@ class OllamaLocalProvider(LocalLLMProvider):
         self.last_metrics: dict[str, Any] = {}
 
     def generate(self, prompt: str, **kwargs: Any) -> str:
-        if not self.settings.llm_enabled:
-            raise LocalModelUnavailableError("LLM is disabled via settings.")
-        
+
         task_profile = kwargs.get("task_profile", "SUMMARY")
         
         # Profile Configuration

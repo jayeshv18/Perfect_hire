@@ -233,7 +233,7 @@ class InterviewQuestion(BaseModel):
     question: str
     category: str
     difficulty: str = "medium"
-    source: str = "demo"
+    source: str = "generated"
     reason: str | None = None
 
 

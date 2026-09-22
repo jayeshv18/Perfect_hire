@@ -11,7 +11,7 @@ from app.orchestration.batch_orchestrator import BatchOrchestrator
 from app.utils.exceptions import LocalModelUnavailableError
 
 settings = get_settings()
-settings.llm_enabled = True
+
 
 def run_scenario(name, jd_text, resumes):
     print(f"\n{'='*50}\nSCENARIO: {name}\n{'='*50}")

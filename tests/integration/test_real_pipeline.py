@@ -19,9 +19,8 @@ def test_real_end_to_end_pipeline(tmp_path):
     resume_path_1 = tmp_path / "integration_resume_1.txt"
     resume_path_1.write_text("John Doe\nExperience: 6 years software engineering. Built services in Python and React. Managed Kubernetes clusters on AWS.")
         
-    # We must explicitly set LLM_ENABLED=1 to hit Ollama.
-    # If it fails, the exception LocalModelUnavailableError will bubble up, which is what we want.
-    settings.llm_enabled = True
+    # We hit Ollama directly. If it fails, the exception LocalModelUnavailableError will bubble up,
+    # which is what we want.
     
     unified_service = UnifiedAnalysisService()
     job_profile = unified_service.intelligence.process_job_document(str(jd_path))

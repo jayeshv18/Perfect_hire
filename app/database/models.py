@@ -271,7 +271,7 @@ class InterviewQuestion(Base):
     interview_id: Mapped[str] = mapped_column(ForeignKey("interview_sets.interview_id"), nullable=False, index=True)
     question: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(String(100), default="TECHNICAL")
-    source: Mapped[str] = mapped_column(String(100), default="demo")
+    source: Mapped[str] = mapped_column(String(100), default="generated")
     difficulty: Mapped[str] = mapped_column(String(50), default="medium")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
