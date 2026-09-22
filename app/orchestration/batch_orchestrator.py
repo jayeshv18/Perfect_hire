@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import Any
 from uuid import uuid4
 
+from app.batch_service import BatchService
+from app.database.session import SessionLocal
 from app.models import ProcessingStatus
+from app.orchestration.candidate_worker import CandidateWorker
 
+logger = logging.getLogger(__name__)
 
 @dataclass(slots=True)
 class CandidateJob:
@@ -34,9 +40,30 @@ class BatchOrchestrator:
             threshold=threshold,
         )
 
-    def process_batch(self, batch_id: str, job_profile: object, resume_documents: Iterable[object]) -> list[dict[str, str | float | bool]]:
-        processed: list[dict[str, str | float | bool]] = []
-        for index, _document in enumerate(resume_documents, start=1):
-            candidate_id = f"candidate-{index}"
-            processed.append({"candidate_id": candidate_id, "status": ProcessingStatus.COMPLETED.value, "score": 82.0, "eligible": True})
+    def process_batch(self, batch_id: str, job_profile: Any, resume_documents: Iterable[Any]) -> list[dict[str, str | float | bool]]:
+        processed = []
+        with SessionLocal() as db:
+            worker = CandidateWorker(db)
+            batch_service = BatchService(db)
+            batch_service.update_status(batch_id, "processing")
+            
+            for resume in resume_documents:
+                try:
+                    result = worker.process_candidate(
+                        candidate_id=str(resume.candidate_id),
+                        batch_id=str(batch_id),
+                        job_profile=job_profile,
+                        resume_document=resume
+                    )
+                    processed.append(result)
+                except Exception as e:
+                    logger.exception(f"Failed to process candidate {resume.candidate_id}")
+                    processed.append({
+                        "candidate_id": str(resume.candidate_id),
+                        "status": ProcessingStatus.FAILED.value,
+                        "error": str(e)
+                    })
+                    
+            batch_service.update_status(batch_id, "completed")
+            
         return processed

@@ -16,8 +16,11 @@ class Settings(BaseSettings):
     export_dir: str = Field(default="./data/exports", alias="EXPORT_DIR")
     eligibility_threshold: int = Field(default=60, ge=0, le=100, alias="ELIGIBILITY_THRESHOLD")
     demo_mode: bool = Field(default=True, alias="DEMO_MODE")
-    llm_enabled: bool = Field(default=False, alias="LLM_ENABLED")
-    llm_model_path: str = Field(default="./models/qwen3-4b-q4_k_m.gguf", alias="LLM_MODEL_PATH")
+    ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
+    llm_enabled: bool = Field(default=True, alias="LLM_ENABLED")
+    llm_model: str = Field(default="qwen3:4b", alias="LLM_MODEL")
+    llm_timeout_seconds: int = Field(default=180, alias="LLM_TIMEOUT_SECONDS")
+    llm_model_path: str | None = Field(default=None, alias="LLM_MODEL_PATH")
     llm_context_size: int = Field(default=4096, alias="LLM_CONTEXT_SIZE")
     llm_temperature: float = Field(default=0.2, alias="LLM_TEMPERATURE")
     llm_max_tokens: int = Field(default=512, alias="LLM_MAX_TOKENS")
@@ -42,11 +45,11 @@ class Settings(BaseSettings):
             value = [item.strip() for item in value.split(",") if item.strip()]
         return [item.lower().strip(".") for item in value]
 
-    @field_validator("llm_model_path")
+    @field_validator("llm_model")
     @classmethod
     def validate_model_path(cls, value: str) -> str:
         if not value:
-            raise ValueError("LLM_MODEL_PATH cannot be empty")
+            raise ValueError("LLM_MODEL cannot be empty")
         return value
 
     def ensure_directories(self) -> None:

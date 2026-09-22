@@ -267,7 +267,7 @@ class CompatibilityResult(BaseModel):
 
 
 class CandidateResult(CompatibilityResult):
-    pass
+    candidate_profile: CandidateProfile | None = None
 
 
 class BatchResult(BaseModel):

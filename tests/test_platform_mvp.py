@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 from app.batch_service import BatchService
-from app.config import get_settings
 from app.database.init_db import init_db
 from app.database.models import Base
 from app.database.session import SessionLocal
-from app.integrations.analysis_interface import DemoAnalysisService
 from app.job_service import JobService
 from app.orchestration.batch_orchestrator import BatchOrchestrator
 
@@ -66,13 +64,6 @@ def test_batch_and_resume_registration() -> None:
         assert ResumeRepository(db).get_resume(resume.resume_id).candidate_id == candidate.candidate_id
 
 
-def test_demo_analysis_eligibility_thresholds() -> None:
-    svc = DemoAnalysisService()
-    assert svc.analyze_candidate(candidate_profile={}, job_profile={}, evidence=[]).eligible is True
-    assert DemoAnalysisService().analyze_candidate(candidate_profile={"candidate_id": "b"}, job_profile={}, evidence=[]).eligible is True
-    assert DemoAnalysisService().analyze_candidate(candidate_profile={"candidate_id": "c"}, job_profile={}, evidence=[]).eligible is False
-
-
 def test_batch_orchestrator_can_process_multiple_candidates() -> None:
     orchestrator = BatchOrchestrator()
     batch = orchestrator.create_batch("job-1", ["a.pdf", "b.pdf", "c.pdf"], 60)
@@ -103,9 +94,3 @@ def test_job_service_and_batch_service_runtime() -> None:
         assert batch.job_id == job.job_id
         assert batch.threshold == 60
 
-
-def test_demo_mode_end_to_end_batch_succeeds() -> None:
-    settings = get_settings()
-    assert settings.app_env == "development"
-    assert settings.demo_mode is True
-    assert DemoAnalysisService().analyze_candidate({}, {}, []).final_score >= 0

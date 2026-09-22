@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from app.models.contracts import CandidateSkill
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -266,6 +269,27 @@ class CandidateProfileRepository:
         self.db.refresh(profile)
         return profile
 
+    def save_skills(self, candidate_id: str, skills: list[CandidateSkill]) -> None:
+        from app.database.models import CandidateSkillRecord, Skill
+        
+        for skill in skills:
+            s = self.db.execute(select(Skill).where(Skill.canonical_name == skill.canonical_name)).scalar_one_or_none()
+            if not s:
+                s = Skill(canonical_name=skill.canonical_name, category="technical")
+                self.db.add(s)
+                self.db.flush()
+                
+            record = CandidateSkillRecord(
+                candidate_id=candidate_id,
+                skill_id=s.skill_id,
+                skill_level=skill.level,
+                explicit_or_inferred=skill.explicit_or_inferred,
+                confidence=skill.confidence,
+                evidence_source=skill.evidence[0].source_section if skill.evidence else None,
+                evidence_text=skill.evidence[0].text if skill.evidence else None,
+            )
+            self.db.add(record)
+        self.db.commit()
 
 class MatchRepository:
     def __init__(self, db: Session) -> None:
@@ -376,6 +400,9 @@ class CompatibilityRepository:
 
     def get_result(self, result_id: str) -> CompatibilityResult | None:
         return self.db.get(CompatibilityResult, result_id)
+        
+    def get_result_by_candidate(self, candidate_id: str) -> CompatibilityResult | None:
+        return self.db.execute(select(CompatibilityResult).where(CompatibilityResult.candidate_id == candidate_id)).scalars().first()
 
 
 class CounterfactualRepository:
