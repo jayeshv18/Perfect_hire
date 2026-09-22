@@ -1,0 +1,29 @@
+ALEX MORGAN
+alex.morgan@example.com | (555) 111-2222
+
+SUMMARY
+Senior backend engineer with 6 years building Python services, analytics pipelines, and cloud-native APIs.
+
+EXPERIENCE
+Senior Backend Engineer, Northstar Analytics, 2021-Present
+- Designed and built Python APIs using FastAPI and REST patterns.
+- Wrote SQL queries and optimized PostgreSQL performance for reporting.
+- Containerized services with Docker and deployed through GitHub Actions.
+- Built data processing jobs using Pandas for internal analytics.
+
+Backend Engineer, BluePeak, 2018-2021
+- Developed Python data pipelines and integrated external APIs.
+- Worked with PostgreSQL, Docker, and CI/CD automation.
+
+EDUCATION
+B.S. Computer Science, State University, 2018
+
+PROJECTS
+- DataOps Platform: Python ETL service for inventory and reporting.
+- ML Forecasting API: REST service for model scoring and deployment.
+
+SKILLS
+Python, SQL, PostgreSQL, Docker, FastAPI, REST APIs, Pandas, CI/CD
+
+CERTIFICATIONS
+AWS Certified Developer Associate

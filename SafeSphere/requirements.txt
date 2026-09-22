@@ -1,0 +1,16 @@
+# Core runtime
+streamlit>=1.32
+pypdf>=4.0
+python-docx>=1.1
+pydantic>=2.0
+pyyaml>=6.0
+charset-normalizer>=3.0
+
+# Optional: semantic embeddings (offline fallback to lexical matching if absent)
+sentence-transformers>=2.2; extra == "nlp"
+
+# Optional: OCR
+pytesseract>=0.3; extra == "ocr"
+
+# Testing / tooling
+pytest>=8.0

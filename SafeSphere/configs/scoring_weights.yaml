@@ -1,0 +1,10 @@
+# Component weights must sum to exactly 1.00
+weights:
+  skill: 0.30
+  experience: 0.20
+  responsibility: 0.15
+  semantic: 0.12
+  domain: 0.08
+  education: 0.05
+  certification: 0.05
+  preferred: 0.05

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resume-job-platform"
+version = "0.1.0"
+description = "AI-powered resume and job-description compatibility platform"
+requires-python = ">=3.11,<3.13"
+
+dependencies = [
+    "streamlit>=1.43,<2",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.14,<2",
+    "python-dotenv>=1.0,<2",
+    "pandas>=2.2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-cov>=6,<7",
+    "ruff>=0.9,<1",
+    "mypy>=1.14,<2",
+    "pre-commit>=4,<5",
+]
+
+docs = [
+    "openpyxl>=3.1,<4",
+]
+
+ai = [
+    "sentence-transformers>=3,<6",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+exclude = ["tests*", "data*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

@@ -1,0 +1,64 @@
+{"ts": "2026-09-22T09:51:01.946", "event": "batch_start", "batch_id": "8575de36c99b", "job_id": "JOB-6C186A0A"}
+{"ts": "2026-09-22T09:51:01.948", "event": "batch_failed", "batch_id": "8575de36c99b", "reason": "ValueError"}
+{"ts": "2026-09-22T09:51:43.240", "event": "batch_start", "batch_id": "9547ece47390", "job_id": "JOB-00663B3E"}
+{"ts": "2026-09-22T09:51:43.242", "event": "batch_failed", "batch_id": "9547ece47390", "reason": "KeyError"}
+{"ts": "2026-09-22T09:52:25.373", "event": "batch_start", "batch_id": "f6792e4a08f5", "job_id": "JOB-88DB0344"}
+{"ts": "2026-09-22T09:52:26.594", "event": "stage", "batch_id": "f6792e4a08f5", "candidate_id": null, "stage": "job_processing", "duration_ms": 1221.1}
+{"ts": "2026-09-22T09:53:27.731", "event": "batch_start", "batch_id": "f0b328ebb511", "job_id": "JOB-DE0C74F3"}
+{"ts": "2026-09-22T09:53:28.944", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": null, "stage": "job_processing", "duration_ms": 1213.4}
+{"ts": "2026-09-22T09:53:28.990", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-00021FCC", "stage": "parse_document", "duration_ms": 44.2, "chars": 992}
+{"ts": "2026-09-22T09:53:30.489", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-00021FCC", "stage": "match_requirements", "duration_ms": 1499.7}
+{"ts": "2026-09-22T09:53:30.556", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-00021FCC", "stage": "score", "duration_ms": 66.5}
+{"ts": "2026-09-22T09:53:30.702", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-00021FCC", "stage": "counterfactual", "duration_ms": 146.1, "gaps": 2}
+{"ts": "2026-09-22T09:53:30.703", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-00021FCC", "stage": "summary", "duration_ms": 1.0}
+{"ts": "2026-09-22T09:53:30.703", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-00021FCC", "stage": "interview", "duration_ms": 0.0, "eligible": false}
+{"ts": "2026-09-22T09:53:30.737", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-363CE765", "stage": "parse_document", "duration_ms": 34.5, "chars": 298}
+{"ts": "2026-09-22T09:53:30.919", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-363CE765", "stage": "match_requirements", "duration_ms": 182.1}
+{"ts": "2026-09-22T09:53:30.951", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-363CE765", "stage": "score", "duration_ms": 31.7}
+{"ts": "2026-09-22T09:53:36.658", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-363CE765", "stage": "counterfactual", "duration_ms": 5707.2, "gaps": 10}
+{"ts": "2026-09-22T09:53:36.658", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-363CE765", "stage": "summary", "duration_ms": 0.0}
+{"ts": "2026-09-22T09:53:36.660", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": "C-363CE765", "stage": "interview", "duration_ms": 1.5, "eligible": false}
+{"ts": "2026-09-22T09:53:36.660", "event": "stage", "batch_id": "f0b328ebb511", "candidate_id": null, "stage": "candidates", "duration_ms": 7715.4, "total": 2}
+{"ts": "2026-09-22T09:53:36.661", "event": "batch_completed", "batch_id": "f0b328ebb511", "processed": 2, "failed": 0, "total_ms": 8929.8}
+{"ts": "2026-09-22T10:01:23.965", "event": "batch_start", "batch_id": "be51045d46cf", "job_id": "JOB-56C7262B"}
+{"ts": "2026-09-22T10:01:24.708", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": null, "stage": "job_processing", "duration_ms": 742.9}
+{"ts": "2026-09-22T10:01:24.717", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-0859E06E", "stage": "parse_document", "duration_ms": 7.7, "chars": 992}
+{"ts": "2026-09-22T10:01:26.181", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-0859E06E", "stage": "match_requirements", "duration_ms": 1463.7}
+{"ts": "2026-09-22T10:01:27.204", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-0859E06E", "stage": "score", "duration_ms": 1023.2}
+{"ts": "2026-09-22T10:01:31.326", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-0859E06E", "stage": "counterfactual", "duration_ms": 4122.2, "gaps": 2}
+{"ts": "2026-09-22T10:01:31.327", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-0859E06E", "stage": "summary", "duration_ms": 1.0}
+{"ts": "2026-09-22T10:01:31.327", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-0859E06E", "stage": "failed", "duration_ms": 0.0, "failed_stage": "INTERVIEW_GENERATION", "error": "AttributeError"}
+{"ts": "2026-09-22T10:01:31.336", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-96BC0EBD", "stage": "parse_document", "duration_ms": 7.5, "chars": 298}
+{"ts": "2026-09-22T10:01:31.967", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-96BC0EBD", "stage": "match_requirements", "duration_ms": 631.5}
+{"ts": "2026-09-22T10:01:32.212", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-96BC0EBD", "stage": "score", "duration_ms": 244.4}
+{"ts": "2026-09-22T10:02:06.995", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-96BC0EBD", "stage": "counterfactual", "duration_ms": 34783.8, "gaps": 9}
+{"ts": "2026-09-22T10:02:06.995", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-96BC0EBD", "stage": "summary", "duration_ms": 0.0}
+{"ts": "2026-09-22T10:02:06.997", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": "C-96BC0EBD", "stage": "interview", "duration_ms": 1.5, "eligible": false}
+{"ts": "2026-09-22T10:02:06.997", "event": "stage", "batch_id": "be51045d46cf", "candidate_id": null, "stage": "candidates", "duration_ms": 42288.6, "total": 2}
+{"ts": "2026-09-22T10:02:06.998", "event": "batch_completed", "batch_id": "be51045d46cf", "processed": 1, "failed": 1, "total_ms": 43032.4}
+{"ts": "2026-09-22T10:03:16.597", "event": "batch_start", "batch_id": "1cced5edbd4f", "job_id": "JOB-B2BFC312"}
+{"ts": "2026-09-22T10:03:17.289", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": null, "stage": "job_processing", "duration_ms": 692.0}
+{"ts": "2026-09-22T10:03:17.351", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": "C-BD8CF0A0", "stage": "parse_document", "duration_ms": 61.0, "chars": 927}
+{"ts": "2026-09-22T10:03:18.580", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": "C-BD8CF0A0", "stage": "match_requirements", "duration_ms": 1228.8}
+{"ts": "2026-09-22T10:03:19.322", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": "C-BD8CF0A0", "stage": "score", "duration_ms": 742.8}
+{"ts": "2026-09-22T10:03:21.991", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": "C-BD8CF0A0", "stage": "counterfactual", "duration_ms": 2668.2, "gaps": 2}
+{"ts": "2026-09-22T10:03:21.991", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": "C-BD8CF0A0", "stage": "summary", "duration_ms": 0.0}
+{"ts": "2026-09-22T10:03:21.991", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": "C-BD8CF0A0", "stage": "failed", "duration_ms": 0.0, "failed_stage": "INTERVIEW_GENERATION", "error": "AttributeError"}
+{"ts": "2026-09-22T10:03:21.992", "event": "stage", "batch_id": "1cced5edbd4f", "candidate_id": null, "stage": "candidates", "duration_ms": 4703.1, "total": 1}
+{"ts": "2026-09-22T10:03:21.992", "event": "batch_completed", "batch_id": "1cced5edbd4f", "processed": 0, "failed": 1, "total_ms": 5395.1}
+{"ts": "2026-09-22T10:07:10.315", "event": "batch_start", "batch_id": "18354312c8a3", "job_id": "JOB-65B0A5F5"}
+{"ts": "2026-09-22T10:07:11.133", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": null, "stage": "job_processing", "duration_ms": 818.2}
+{"ts": "2026-09-22T10:07:11.142", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-70E1EBF2", "stage": "parse_document", "duration_ms": 8.3, "chars": 992}
+{"ts": "2026-09-22T10:07:12.545", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-70E1EBF2", "stage": "match_requirements", "duration_ms": 1403.4}
+{"ts": "2026-09-22T10:07:13.430", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-70E1EBF2", "stage": "score", "duration_ms": 884.5}
+{"ts": "2026-09-22T10:07:16.876", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-70E1EBF2", "stage": "counterfactual", "duration_ms": 3446.5, "gaps": 2}
+{"ts": "2026-09-22T10:07:16.877", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-70E1EBF2", "stage": "summary", "duration_ms": 1.1}
+{"ts": "2026-09-22T10:07:16.878", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-70E1EBF2", "stage": "interview", "duration_ms": 0.9, "eligible": true}
+{"ts": "2026-09-22T10:07:16.897", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-F4F49DD7", "stage": "parse_document", "duration_ms": 18.4, "chars": 298}
+{"ts": "2026-09-22T10:07:17.647", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-F4F49DD7", "stage": "match_requirements", "duration_ms": 749.6}
+{"ts": "2026-09-22T10:07:17.954", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-F4F49DD7", "stage": "score", "duration_ms": 306.8}
+{"ts": "2026-09-22T10:07:50.794", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-F4F49DD7", "stage": "counterfactual", "duration_ms": 32840.2, "gaps": 9}
+{"ts": "2026-09-22T10:07:50.798", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-F4F49DD7", "stage": "summary", "duration_ms": 3.5}
+{"ts": "2026-09-22T10:07:50.799", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": "C-F4F49DD7", "stage": "interview", "duration_ms": 1.0, "eligible": false}
+{"ts": "2026-09-22T10:07:50.800", "event": "stage", "batch_id": "18354312c8a3", "candidate_id": null, "stage": "candidates", "duration_ms": 39666.5, "total": 2}
+{"ts": "2026-09-22T10:07:50.800", "event": "batch_completed", "batch_id": "18354312c8a3", "processed": 2, "failed": 0, "total_ms": 40484.7}

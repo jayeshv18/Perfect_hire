@@ -1,0 +1,23 @@
+Senior Python Engineer
+
+We are looking for a senior backend engineer to join a modern product team.
+
+MANDATORY:
+- Python
+- SQL / PostgreSQL
+- REST APIs
+- Docker
+- CI/CD
+- 5+ years of software engineering experience
+
+PREFERRED:
+- Kubernetes
+- AWS
+- Pandas
+- Machine Learning
+
+Responsibilities:
+- Design and implement backend services in Python.
+- Build SQL queries against PostgreSQL and optimize performance.
+- Containerize services with Docker and ship via CI/CD.
+- Partner with data engineers to support analytics and ML workflows.
