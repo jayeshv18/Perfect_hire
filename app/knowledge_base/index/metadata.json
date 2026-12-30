@@ -1,0 +1,74 @@
+[
+  {
+    "chunk_id": "doc-k8s-001-chunk-0",
+    "document_id": "doc-k8s-001",
+    "title": "Kubernetes Operations",
+    "domain": "Kubernetes",
+    "level": "1, 2, 3",
+    "source": "Internal Reference",
+    "source_type": "Curated",
+    "license": "Internal",
+    "version": "2026-09",
+    "text": "# Kubernetes Fundamentals\nKubernetes is a portable, extensible, open-source platform for managing containerized workloads and services.\nKey concepts:\n- Pods: The smallest deployable units.\n- Deployments: Manage stateless applications.\n- Services: Expose an application running on a set of Pods as a network service."
+  },
+  {
+    "chunk_id": "doc-k8s-001-chunk-1",
+    "document_id": "doc-k8s-001",
+    "title": "Kubernetes Operations",
+    "domain": "Kubernetes",
+    "level": "1, 2, 3",
+    "source": "Internal Reference",
+    "source_type": "Curated",
+    "license": "Internal",
+    "version": "2026-09",
+    "text": "# Kubernetes Fundamentals\nKubernetes is a portable, extensible, open-source platform for managing containerized workloads and services.\nKey concepts:\n- Pods: The smallest deployable units.\n- Deployments: Manage stateless applications.\n- Services: Expose an application running on a set of Pods as a network service.\n\n# Applied Kubernetes\nTroubleshooting Kubernetes deployments involves checking `kubectl describe pod`, viewing logs via `kubectl logs`, and checking events. If a service is unreachable, check endpoint slices and service selectors."
+  },
+  {
+    "chunk_id": "doc-k8s-001-chunk-2",
+    "document_id": "doc-k8s-001",
+    "title": "Kubernetes Operations",
+    "domain": "Kubernetes",
+    "level": "1, 2, 3",
+    "source": "Internal Reference",
+    "source_type": "Curated",
+    "license": "Internal",
+    "version": "2026-09",
+    "text": "# Applied Kubernetes\nTroubleshooting Kubernetes deployments involves checking `kubectl describe pod`, viewing logs via `kubectl logs`, and checking events. If a service is unreachable, check endpoint slices and service selectors.\n\n# Advanced Kubernetes\nFor advanced architectures, operators and custom resource definitions (CRDs) extend Kubernetes API. Scaling decisions should involve Horizontal Pod Autoscaler (HPA) combined with Cluster Autoscaler for node-level elasticity."
+  },
+  {
+    "chunk_id": "doc-python-001-chunk-0",
+    "document_id": "doc-python-001",
+    "title": "Python Engineering Guidelines",
+    "domain": "Python",
+    "level": "1, 2, 3",
+    "source": "Internal Reference",
+    "source_type": "Curated",
+    "license": "Internal",
+    "version": "2026-09",
+    "text": "# Python Engineering Fundamentals\nPython is an interpreted, high-level, general-purpose programming language. Its design philosophy emphasizes code readability with the use of significant indentation.\nKey fundamentals:\n- Data structures: Lists, Dicts, Sets, Tuples.\n- Concurrency: `asyncio` for I/O bound tasks, multiprocessing for CPU bound tasks.\n- Modules and Packages: Essential for code organization."
+  },
+  {
+    "chunk_id": "doc-python-001-chunk-1",
+    "document_id": "doc-python-001",
+    "title": "Python Engineering Guidelines",
+    "domain": "Python",
+    "level": "1, 2, 3",
+    "source": "Internal Reference",
+    "source_type": "Curated",
+    "license": "Internal",
+    "version": "2026-09",
+    "text": "# Python Engineering Fundamentals\nPython is an interpreted, high-level, general-purpose programming language. Its design philosophy emphasizes code readability with the use of significant indentation.\nKey fundamentals:\n- Data structures: Lists, Dicts, Sets, Tuples.\n- Concurrency: `asyncio` for I/O bound tasks, multiprocessing for CPU bound tasks.\n- Modules and Packages: Essential for code organization.\n\n# Python Applied engineering\nWhen debugging a Python application, memory profiling is critical. `tracemalloc` can trace memory blocks allocated by Python. For performance, `cProfile` helps identify slow functions.\nFastAPI and REST: Python's ecosystem favors FastAPI for high-performance async APIs."
+  },
+  {
+    "chunk_id": "doc-python-001-chunk-2",
+    "document_id": "doc-python-001",
+    "title": "Python Engineering Guidelines",
+    "domain": "Python",
+    "level": "1, 2, 3",
+    "source": "Internal Reference",
+    "source_type": "Curated",
+    "license": "Internal",
+    "version": "2026-09",
+    "text": "# Python Applied engineering\nWhen debugging a Python application, memory profiling is critical. `tracemalloc` can trace memory blocks allocated by Python. For performance, `cProfile` helps identify slow functions.\nFastAPI and REST: Python's ecosystem favors FastAPI for high-performance async APIs.\n\n# Advanced Python Architecture\nAt the advanced level, understand the Global Interpreter Lock (GIL) and how it prevents multiple native threads from executing Python bytecodes at once. Using C-extensions or multiprocessing is required to bypass the GIL."
+  }
+]

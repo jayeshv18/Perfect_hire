@@ -76,6 +76,14 @@ class JobRepository:
     def get_job(self, job_id: str) -> Job | None:
         return self.db.get(Job, job_id)
 
+    def get_job_by_batch(self, batch_id: str) -> Job | None:
+        from app.database.models import BatchAnalysis
+        batch = self.db.get(BatchAnalysis, batch_id)
+        if batch and batch.job:
+            return batch.job
+        # Or if we just link job to batches
+        return self.db.execute(select(Job).join(BatchAnalysis).where(BatchAnalysis.batch_id == batch_id)).scalar_one_or_none()
+
     def update_job(self, job_id: str, **updates: Any) -> Job | None:
         job = self.db.get(Job, job_id)
         if job is None:
@@ -118,6 +126,7 @@ class JobRequirementRepository:
         importance: float = 1.0,
         normalized_skill_id: str | None = None,
         description: str | None = None,
+        requirement_id: str | None = None,
     ) -> JobRequirement:
         requirement = JobRequirement(
             job_id=job_id,
@@ -129,6 +138,8 @@ class JobRequirementRepository:
             normalized_skill_id=normalized_skill_id,
             description=description,
         )
+        if requirement_id:
+            requirement.requirement_id = requirement_id
         self.db.add(requirement)
         self.db.commit()
         self.db.refresh(requirement)
@@ -241,6 +252,14 @@ class ResumeRepository:
     def get_batch_resumes(self, batch_id: str) -> list[ResumeDocument]:
         return list(self.db.execute(select(ResumeDocument).where(ResumeDocument.batch_id == batch_id)).scalars().all())
 
+    def update_status(self, resume_id: str, status: str) -> ResumeDocument | None:
+        resume = self.db.get(ResumeDocument, resume_id)
+        if resume:
+            resume.processing_status = status
+            self.db.commit()
+            self.db.refresh(resume)
+        return resume
+
 
 class CandidateProfileRepository:
     def __init__(self, db: Session) -> None:
@@ -329,6 +348,12 @@ class MatchRepository:
         self.db.refresh(match)
         return match
 
+    def get_matches_by_candidate(self, candidate_id: str, batch_id: str | None = None) -> list[RequirementMatchRecord]:
+        query = select(RequirementMatchRecord).where(RequirementMatchRecord.candidate_id == candidate_id)
+        if batch_id:
+            query = query.where(RequirementMatchRecord.batch_id == batch_id)
+        return list(self.db.execute(query).scalars().all())
+
 
 class SkillGapRepository:
     def __init__(self, db: Session) -> None:
@@ -356,6 +381,12 @@ class SkillGapRepository:
         self.db.commit()
         self.db.refresh(gap)
         return gap
+
+    def get_gaps_by_candidate(self, candidate_id: str, batch_id: str | None = None) -> list[SkillGapRecord]:
+        query = select(SkillGapRecord).where(SkillGapRecord.candidate_id == candidate_id)
+        if batch_id:
+            query = query.where(SkillGapRecord.batch_id == batch_id)
+        return list(self.db.execute(query).scalars().all())
 
 
 class CompatibilityRepository:
@@ -404,8 +435,11 @@ class CompatibilityRepository:
     def get_result(self, result_id: str) -> CompatibilityResult | None:
         return self.db.get(CompatibilityResult, result_id)
         
-    def get_result_by_candidate(self, candidate_id: str) -> CompatibilityResult | None:
-        return self.db.execute(select(CompatibilityResult).where(CompatibilityResult.candidate_id == candidate_id)).scalars().first()
+    def get_result_by_candidate(self, candidate_id: str, batch_id: str) -> CompatibilityResult | None:
+        return self.db.execute(select(CompatibilityResult).where(
+            CompatibilityResult.candidate_id == candidate_id,
+            CompatibilityResult.batch_id == batch_id
+        ).order_by(CompatibilityResult.created_at.desc())).scalars().first()
 
 
 class CounterfactualRepository:
@@ -443,32 +477,76 @@ class InterviewRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def save_interview(self, *, result_id: str, questions: list[dict[str, str]]) -> InterviewSet:
-        interview = InterviewSet(result_id=result_id, question_count=len(questions), status="generated")
+    def create_interview_set(self, *, result_id: str, status: str = "GENERATING") -> InterviewSet:
+        # Check if one already exists
+        existing = self.db.execute(select(InterviewSet).where(InterviewSet.result_id == result_id)).scalar_one_or_none()
+        if existing:
+            existing.status = status
+            self.db.commit()
+            return existing
+
+        interview = InterviewSet(result_id=result_id, question_count=0, status=status)
         self.db.add(interview)
         self.db.commit()
         self.db.refresh(interview)
-        for question in questions:
+        return interview
+
+    def get_interview_questions(self, interview_id: str) -> list[InterviewQuestion]:
+        return list(self.db.execute(
+            select(InterviewQuestion)
+            .where(InterviewQuestion.interview_id == interview_id)
+            .order_by(InterviewQuestion.created_at.asc())
+        ).scalars().all())
+
+    def save_interview_questions(self, *, interview_id: str, questions: list[dict[str, Any]], status: str = "GENERATED") -> InterviewSet:
+        interview = self.db.execute(select(InterviewSet).where(InterviewSet.interview_id == interview_id)).scalar_one_or_none()
+        if not interview:
+            raise ValueError("InterviewSet not found")
+        
+        # Clear existing if re-generating
+        for old_q in interview.questions:
+            self.db.delete(old_q)
+        self.db.commit()
+
+        interview.question_count = len(questions)
+        interview.status = status
+        
+        for q in questions:
             self.db.add(
                 InterviewQuestion(
-                    interview_id=interview.interview_id,
-                    question=question.get("question", ""),
-                    category=question.get("category", "TECHNICAL"),
-                    source=question.get("source", "generated"),
-                    difficulty=question.get("difficulty", "medium"),
+                    interview_id=interview_id,
+                    level=q.get("level", 1),
+                    category=q.get("category", "TECHNICAL"),
+                    difficulty=q.get("difficulty", "medium"),
+                    question=q.get("question", ""),
+                    target_skill=q.get("target_skill"),
+                    target_requirement_id=q.get("target_requirement_id"),
+                    source_evidence_id=q.get("source_evidence_id"),
+                    rag_source_ids=json.dumps(q.get("rag_source_ids", [])),
+                    generation_reason=q.get("generation_reason"),
+                    expected_concepts=json.dumps(q.get("expected_concepts", [])),
+                    evaluation_rubric=q.get("evaluation_rubric"),
+                    source=q.get("source", "generated"),
+                    options_json=json.dumps(q.get("options", [])),
+                    correct_option_id=q.get("correct_option_id", ""),
+                    explanation=q.get("explanation"),
                 )
             )
         self.db.commit()
         self.db.refresh(interview)
         return interview
 
-    def get_interview_set(self, candidate_id: str) -> InterviewSet | None:
-        # Get result first to find the interview set
-        result = self.db.execute(select(CompatibilityResult).where(CompatibilityResult.candidate_id == candidate_id)).scalars().first()
-        if not result:
-            return None
-        return self.db.execute(select(InterviewSet).where(InterviewSet.result_id == result.result_id)).scalar_one_or_none()
+    def update_interview_status(self, interview_id: str, status: str) -> None:
+        interview = self.db.execute(select(InterviewSet).where(InterviewSet.interview_id == interview_id)).scalar_one_or_none()
+        if interview:
+            interview.status = status
+            self.db.commit()
 
+    def get_interview_set(self, result_id: str) -> InterviewSet | None:
+        return self.db.execute(
+            select(InterviewSet)
+            .where(InterviewSet.result_id == result_id)
+        ).scalar_one_or_none()
 
 class BatchResultRepository:
     def __init__(self, db: Session) -> None:
@@ -554,3 +632,110 @@ __all__ = [
     "SkillRepository",
     "UserRepository",
 ]
+
+from app.database.models import AssessmentAnswer, AssessmentAttempt, UserSession
+
+
+class AuthRepository:
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def get_user_by_email(self, email: str) -> User | None:
+        return self.db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+
+    def get_user_by_id(self, user_id: str) -> User | None:
+        return self.db.execute(select(User).where(User.user_id == user_id)).scalar_one_or_none()
+
+    def create_user(self, name: str, email: str, password_hash: str, role: str = "CANDIDATE", candidate_id: str | None = None) -> User:
+        user = User(name=name, email=email, password_hash=password_hash, role=role, candidate_id=candidate_id)
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def create_session(self, user_id: str, expires_at: datetime) -> UserSession:
+        session = UserSession(user_id=user_id, expires_at=expires_at)
+        self.db.add(session)
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def get_session(self, session_id: str) -> UserSession | None:
+        return self.db.execute(select(UserSession).where(UserSession.session_id == session_id)).scalar_one_or_none()
+
+    def delete_session(self, session_id: str) -> None:
+        session = self.get_session(session_id)
+        if session:
+            self.db.delete(session)
+            self.db.commit()
+
+
+class AttemptRepository:
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def get_attempt_by_id(self, attempt_id: str) -> AssessmentAttempt | None:
+        return self.db.execute(select(AssessmentAttempt).where(AssessmentAttempt.attempt_id == attempt_id)).scalar_one_or_none()
+
+    def get_active_attempt(self, user_id: str, interview_id: str) -> AssessmentAttempt | None:
+        return self.db.execute(
+            select(AssessmentAttempt)
+            .where(AssessmentAttempt.user_id == user_id, AssessmentAttempt.interview_id == interview_id)
+            .order_by(AssessmentAttempt.started_at.desc())
+        ).scalar_one_or_none()
+
+    def create_attempt(self, user_id: str, candidate_id: str, interview_id: str, total_questions: int) -> AssessmentAttempt:
+        attempt = AssessmentAttempt(
+            user_id=user_id,
+            candidate_id=candidate_id,
+            interview_id=interview_id,
+            total_questions=total_questions,
+            status="IN_PROGRESS",
+            started_at=datetime.now(UTC)
+        )
+        self.db.add(attempt)
+        self.db.commit()
+        self.db.refresh(attempt)
+        return attempt
+
+    def update_attempt_status(self, attempt_id: str, status: str, score: float = 0.0, correct_answers: int = 0) -> None:
+        attempt = self.get_attempt_by_id(attempt_id)
+        if attempt:
+            attempt.status = status
+            attempt.score = score
+            attempt.correct_answers = correct_answers
+            if status in ("COMPLETED", "SUBMITTED"):
+                attempt.submitted_at = datetime.now(UTC)
+            self.db.commit()
+
+    def save_answer(self, attempt_id: str, question_id: str, selected_option_id: str, is_correct: bool) -> AssessmentAnswer:
+        # check if answer already exists
+        existing = self.db.execute(
+            select(AssessmentAnswer)
+            .where(AssessmentAnswer.attempt_id == attempt_id, AssessmentAnswer.question_id == question_id)
+        ).scalar_one_or_none()
+        
+        if existing:
+            existing.selected_option_id = selected_option_id
+            existing.is_correct = is_correct
+            existing.answered_at = datetime.now(UTC)
+            self.db.commit()
+            self.db.refresh(existing)
+            return existing
+            
+        answer = AssessmentAnswer(
+            attempt_id=attempt_id,
+            question_id=question_id,
+            selected_option_id=selected_option_id,
+            is_correct=is_correct,
+            answered_at=datetime.now(UTC)
+        )
+        self.db.add(answer)
+        self.db.commit()
+        self.db.refresh(answer)
+        return answer
+
+    def get_answers_for_attempt(self, attempt_id: str) -> list[AssessmentAnswer]:
+        return list(self.db.execute(
+            select(AssessmentAnswer).where(AssessmentAnswer.attempt_id == attempt_id)
+        ).scalars().all())

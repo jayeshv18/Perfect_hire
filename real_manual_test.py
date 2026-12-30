@@ -45,6 +45,17 @@ def run_scenario(name, jd_text, resumes):
             domain=job_profile.domain,
             seniority=job_profile.seniority,
         )
+        
+        for req in job_profile.requirements:
+            job_service.add_requirement(
+                job_id=job.job_id,
+                name=req.name,
+                category=req.category,
+                mandatory_or_preferred="mandatory" if req.mandatory else "preferred",
+                importance=req.importance,
+                requirement_id=str(req.requirement_id)
+            )
+            
         batch = batch_service.create_batch(job_id=job.job_id, threshold=settings.eligibility_threshold)
         batch_id = str(batch.batch_id)
         
@@ -80,13 +91,26 @@ def run_scenario(name, jd_text, resumes):
         compat_repo = CompatibilityRepository(db)
         # res_repo removed
         for rd in resume_docs:
-            result = compat_repo.get_result_by_candidate(str(rd.candidate_id))
+            rd_merged = db.merge(rd)
+            result = compat_repo.get_result_by_candidate(str(rd_merged.candidate_id))
             if result:
-                print(f"Candidate {rd.candidate_id}: Score={result.final_score}, Eligible={result.eligible}")
+                print(f"Candidate {rd_merged.candidate_id}: Score={result.final_score}, Eligible={result.eligible}")
             else:
-                print(f"Candidate {rd.candidate_id}: No Result (Failed)")
+                print(f"Candidate {rd_merged.candidate_id}: No Result (Failed)")
 
-jd = "Looking for Senior Python Developer with AWS, Docker, Kubernetes."
+jd = """
+Job Title: Senior Python Developer
+
+Responsibilities:
+- Write Python code
+- Manage AWS infrastructure
+
+Requirements:
+- Must have 5+ years of Python experience
+- Must have AWS experience
+- Must know Docker
+- Must know Kubernetes
+"""
 r1 = "Python developer. AWS and Docker experience."
 r2 = "Senior Python dev. AWS, Docker, K8s."
 r3 = "Junior dev. Knows basic HTML."

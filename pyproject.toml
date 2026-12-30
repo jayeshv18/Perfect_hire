@@ -37,6 +37,7 @@ docs = [
 
 ai = [
     "sentence-transformers>=3,<6",
+    "faiss-cpu>=1.7,<2",
 ]
 
 [tool.setuptools.packages.find]

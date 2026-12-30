@@ -1,4 +1,4 @@
-import time
+import logging
 from pathlib import Path
 
 import streamlit as st
@@ -9,10 +9,14 @@ from app.database.session import SessionLocal
 from app.integrations.unified_analysis import UnifiedAnalysisService
 from app.job_service import JobService
 from app.orchestration.batch_orchestrator import BatchOrchestrator
+from app.ui.components.utils import escape_html
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 from typing import Any
+
+
 def save_uploaded_file(uploaded_file: Any) -> str:
     upload_dir = Path(settings.upload_dir)
     upload_dir.mkdir(parents=True, exist_ok=True)
@@ -21,28 +25,45 @@ def save_uploaded_file(uploaded_file: Any) -> str:
         f.write(uploaded_file.getbuffer())
     return str(file_path)
 
-st.header("Analyze Candidates")
+st.markdown("""
+<div style="max-width: 900px; margin-bottom: 2rem;">
+<div style="font-size: 13px; font-weight: 600; color: #737373; text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.05em;">New Workspace</div>
+<h1 style="font-size: 42px; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -0.02em;">Analyze Candidates</h1>
+<p style="font-size: 16px; color: #737373;">Upload one role. Analyze one candidate or an entire hiring batch.</p>
+</div>
+""", unsafe_allow_html=True)
 
-# STEP 1: Job Description
-st.markdown("### STEP 1: Job Description")
-jd_file = st.file_uploader("Upload Job Description", type=["pdf", "docx", "txt"], accept_multiple_files=False)
-if jd_file:
-    st.markdown(f"**Selected:** {jd_file.name} ({jd_file.size / 1024:.1f} KB)")
+col1, col2 = st.columns(2)
 
-st.divider()
+with col1:
+    st.markdown('<div style="font-size: 16px; font-weight: 600; color: #171717; margin-bottom: 1rem;">Job Description</div>', unsafe_allow_html=True)
+    jd_file = st.file_uploader("Upload Job Description", type=["pdf", "docx", "txt"], accept_multiple_files=False, label_visibility="collapsed")
+    if jd_file:
+        st.markdown(f"""
+<div class="premium-card" style="padding: 1rem; margin-top: 1rem; display: flex; align-items: center; gap: 1rem; border-left: 3px solid #173B32;">
+<div style="background-color: #F5F3EE; padding: 0.5rem; border-radius: 4px;">📄</div>
+<div>
+<div style="font-weight: 600; color: #171717; font-size: 14px;">{escape_html(jd_file.name)}</div>
+<div class="secondary-text" style="font-size: 12px !important;">{jd_file.size / 1024:.1f} KB</div>
+</div>
+</div>
+        """, unsafe_allow_html=True)
 
-# STEP 2: Resumes
-st.markdown("### STEP 2: Candidate Resumes")
-resume_files = st.file_uploader("Upload one or multiple resumes", type=["pdf", "docx", "txt"], accept_multiple_files=True)
-if resume_files:
-    st.markdown(f"**Candidates selected:** {len(resume_files)}")
+with col2:
+    st.markdown('<div style="font-size: 16px; font-weight: 600; color: #171717; margin-bottom: 1rem;">Candidate Resumes</div>', unsafe_allow_html=True)
+    resume_files = st.file_uploader("Upload candidates", type=["pdf", "docx", "txt"], accept_multiple_files=True, label_visibility="collapsed")
+    if resume_files:
+        st.markdown(f"""
+<div class="premium-card" style="padding: 1rem; margin-top: 1rem; display: flex; align-items: center; gap: 1rem; border-left: 3px solid #173B32;">
+<div style="background-color: #F5F3EE; padding: 0.5rem; border-radius: 4px;">👥</div>
+<div>
+<div style="font-weight: 600; color: #171717; font-size: 14px;">{len(resume_files)} resumes selected</div>
+<div class="secondary-text" style="font-size: 12px !important;">Ready for processing</div>
+</div>
+</div>
+        """, unsafe_allow_html=True)
 
-st.divider()
-
-# STEP 3: Review
-st.markdown("### STEP 3: Review")
-st.write("**Job Description:**", jd_file.name if jd_file else "None selected")
-st.write("**Candidates:**", len(resume_files) if resume_files else 0)
+st.markdown("<div style='margin-top: 2rem; margin-bottom: 2rem;'><hr style='border-color: #D9D7D1;'></div>", unsafe_allow_html=True)
 
 if st.button("Analyze Candidates", type="primary"):
     if not jd_file:
@@ -50,38 +71,57 @@ if st.button("Analyze Candidates", type="primary"):
     elif not resume_files:
         st.error("Please upload at least one resume.")
     else:
-        st.markdown("### Processing State")
-        progress_placeholder = st.empty()
-        
-        with progress_placeholder.container():
-            st.info("Initializing analysis batch...")
-            
-            # Step A: Parse JD
-            st.info("Processing Job Description...")
+        # Processing visualization flow
+        st.markdown("""
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 1.5rem; background-color: #FFFFFF; border: 1px solid #D9D7D1; border-radius: 4px;">
+<div style="text-align: center;"><div style="font-size: 12px; font-weight: 600; color: #173B32; text-transform: uppercase;">1. Upload</div></div>
+<div style="flex: 1; height: 2px; background-color: #173B32; margin: 0 1rem;"></div>
+<div style="text-align: center;"><div style="font-size: 12px; font-weight: 600; color: #173B32; text-transform: uppercase;">2. Extract</div></div>
+<div style="flex: 1; height: 2px; background-color: #173B32; margin: 0 1rem;"></div>
+<div style="text-align: center;"><div style="font-size: 12px; font-weight: 600; color: #173B32; text-transform: uppercase;">3. Match</div></div>
+<div style="flex: 1; height: 2px; background-color: #173B32; margin: 0 1rem;"></div>
+<div style="text-align: center;"><div style="font-size: 12px; font-weight: 600; color: #173B32; text-transform: uppercase;">4. Score</div></div>
+</div>
+        """, unsafe_allow_html=True)
+
+        with st.status("Initializing intelligence pipeline...", expanded=True) as status:
+            st.write("Processing Job Description...")
             jd_path = save_uploaded_file(jd_file)
             try:
                 unified_service = UnifiedAnalysisService()
                 job_profile = unified_service.intelligence.process_job_document(jd_path)
             except Exception as e:  # noqa: BLE001
-                import logging
-                logging.error(f"Failed to process Job Description: {e!s}")  # noqa: LOG015
+                logger.error(f"Failed to process Job Description: {e!s}")
+                status.update(label="Analysis failed", state="error", expanded=True)
                 st.error(f"Failed to process Job Description: {e!s}")
                 st.stop()
-            
-            # Step B: Setup Batch
-            st.info("Registering candidates in database...")
+
+            st.write("Registering requirements...")
             with SessionLocal() as db:
                 job_service = JobService(db)
                 batch_service = BatchService(db)
-                
+
                 job = job_service.create_job(
                     title=job_profile.title,
                     description="Extracted via intelligence service",
                     domain=job_profile.domain,
                     seniority=job_profile.seniority,
                 )
+
+                for req in job_profile.requirements:
+                    job_service.add_requirement(
+                        job_id=job.job_id,
+                        requirement_id=str(req.requirement_id),
+                        name=req.name,
+                        category=req.category.value if hasattr(req.category, "value") else str(req.category),
+                        requirement_type="skill",
+                        mandatory_or_preferred="mandatory" if req.mandatory else "preferred",
+                        importance=req.importance,
+                        description=f"Extracted requirement: {req.name}"
+                    )
+
                 batch = batch_service.create_batch(job_id=job.job_id, threshold=settings.eligibility_threshold)
-                
+
                 resume_docs = []
                 for resume in resume_files:
                     r_path = save_uploaded_file(resume)
@@ -96,16 +136,20 @@ if st.button("Analyze Candidates", type="primary"):
                         sha256="generated",
                     )
                     resume_docs.append(resume_doc)
-                    
+
                 st.session_state["current_batch_id"] = str(batch.batch_id)
-            
-            # Step C: Batch Processing
-            with st.status("Running pipeline...", expanded=True) as status:
-                st.write("Matching skills & evaluating requirements...")
-                orchestrator = BatchOrchestrator()
+
+            st.write("Matching skills & evaluating requirements...")
+            orchestrator = BatchOrchestrator()
+            try:
                 processed = orchestrator.process_batch(str(batch.batch_id), job_profile, resume_docs)
-                status.update(label=f"Batch {batch.batch_id} processed successfully!", state="complete", expanded=False)
-            
-            st.success("Analysis complete. Redirecting to results...")
-            time.sleep(1)
-            st.switch_page("pages/batch_results.py")
+                num_eligible = sum(1 for p in processed if p.get("eligible", False))
+
+                status.update(label=f"Analysis completed • {num_eligible} eligible", state="complete", expanded=False)
+                st.success("Ready.")
+                if st.button("View Results", type="primary"):
+                    st.switch_page("pages/batch_results.py")
+            except Exception as e:  # noqa: BLE001
+                logger.error(f"Batch failed: {e!s}")
+                status.update(label="Analysis failed", state="error", expanded=True)
+                st.error(f"Batch failed: {e!s}")

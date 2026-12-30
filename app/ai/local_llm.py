@@ -41,7 +41,7 @@ class OllamaLocalProvider(LocalLLMProvider):
         temperature = 0.1
         
         if task_profile == "EXTRACTION":
-            num_predict = 1500
+            num_predict = 2500
             temperature = 0.0
         elif task_profile == "INTERVIEW":
             num_predict = 800
@@ -49,6 +49,7 @@ class OllamaLocalProvider(LocalLLMProvider):
             
         # Overrides if explicitly provided
         num_predict = kwargs.get("num_predict", num_predict)
+        num_ctx = kwargs.get("num_ctx", 8192)
         
         data = {
             "model": self.model,
@@ -59,7 +60,8 @@ class OllamaLocalProvider(LocalLLMProvider):
             "think": think,
             "options": {
                 "temperature": temperature,
-                "num_predict": num_predict
+                "num_predict": num_predict,
+                "num_ctx": num_ctx
             }
         }
         

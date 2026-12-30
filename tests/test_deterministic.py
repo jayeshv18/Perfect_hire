@@ -11,6 +11,7 @@ from app.intelligence.skill_normalizer import SkillNormalizer
 from app.models.contracts import (
     CandidateProfile,
     CandidateSkill,
+    Evidence,
     GapSeverity,
     GapType,
     JobProfile,
@@ -59,7 +60,7 @@ def test_exact_matching():
     req = JobRequirement(job_id=str(uuid.uuid4()), requirement_id=uuid.uuid4(), name="Python", category="language", mandatory_or_preferred="mandatory")
     
     class MockGraph:
-        def get_evidence_for_skill(self, text): return []
+        def get_evidence_for_skill(self, text): return [Evidence(text="mock", confidence=1.0, relevance=1.0, recency=1.0)]
         
     match = matcher.match(req, profile, MockGraph(), uuid.uuid4())
     assert match.match_type == MatchType.EXACT
@@ -71,7 +72,7 @@ def test_semantic_matching():
     req = JobRequirement(job_id=str(uuid.uuid4()), requirement_id=uuid.uuid4(), name="Deep Learning", category="language", mandatory_or_preferred="mandatory")
     
     class MockGraph:
-        def get_evidence_for_skill(self, text): return []
+        def get_evidence_for_skill(self, text): return [Evidence(text="mock", confidence=1.0, relevance=1.0, recency=1.0)]
         
     match = matcher.match(req, profile, MockGraph(), uuid.uuid4())
     assert match.match_type in (MatchType.ADJACENT, MatchType.PARTIAL, MatchType.SEMANTIC) or match.similarity > 0.5

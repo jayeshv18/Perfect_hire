@@ -12,6 +12,9 @@ from app.database.repositories import (
     CompatibilityRepository,
     CounterfactualRepository,
     InterviewRepository,
+    MatchRepository,
+    ResumeRepository,
+    SkillGapRepository,
 )
 from app.integrations.unified_analysis import UnifiedAnalysisService
 from app.models.contracts import ProcessingStatus
@@ -29,6 +32,9 @@ class CandidateWorker:
         self.audit_repo = AuditRepository(db)
         self.interview_repo = InterviewRepository(db)
         self.counterfactual_repo = CounterfactualRepository(db)
+        self.match_repo = MatchRepository(db)
+        self.resume_repo = ResumeRepository(db)
+        self.gap_repo = SkillGapRepository(db)
         self.analysis_service = UnifiedAnalysisService()
         if batch_id is not None:
             self.audit_repo.write(event_type="BATCH_STARTED", stage="queued", status="started", batch_id=str(batch_id), candidate_id=None)
@@ -61,7 +67,7 @@ class CandidateWorker:
                 semantic_score=breakdown.get("semantic_score", 0.0),
                 preferred_score=breakdown.get("preferred_score", 0.0),
                 eligible=result.eligible,
-                mandatory_requirements_satisfied=result.eligible,
+                mandatory_requirements_satisfied=result.mandatory_requirements_satisfied,
                 explanation_json={"summary": result.candidate_summary or ""},
             )
             
@@ -91,10 +97,40 @@ class CandidateWorker:
                     {"question": item.question, "category": item.category, "difficulty": item.difficulty, "source": item.source}
                     for item in result.mock_interview_questions
                 ]
-                self.interview_repo.save_interview(result_id=compatibility.result_id, questions=questions)
+                iset = self.interview_repo.create_interview_set(result_id=compatibility.result_id)
+                self.interview_repo.save_interview_questions(interview_id=iset.interview_id, questions=questions)
+                
+            for match in result.raw_matches:
+                self.match_repo.add_match(
+                    requirement_id=str(match.requirement_id),
+                    candidate_id=candidate_id,
+                    batch_id=batch_id,
+                    match_type=match.match_type,
+                    similarity=match.similarity,
+                    evidence_strength=match.evidence_strength,
+                    confidence=match.confidence,
+                    evidence_text=match.evidence_text,
+                    recency=getattr(match, "recency", 0.0),
+                    relevance=match.relevance
+                )
+            for gap in result.skill_gaps:
+                self.gap_repo.add_gap(
+                    candidate_id=candidate_id,
+                    requirement_id=str(gap.requirement_id),
+                    batch_id=batch_id,
+                    gap_type=gap.gap_type.value,
+                    severity=gap.severity.value,
+                    reason=gap.reason
+                )
+
+            if hasattr(resume_document, "resume_id"):
+                self.resume_repo.update_status(resume_document.resume_id, "completed")
+                
             self.audit_repo.write(event_type="RESULT_SAVED", stage="completed", status="success", batch_id=str(batch_id), candidate_id=candidate_id)
             return {"candidate_id": candidate_id, "status": ProcessingStatus.COMPLETED.value, "score": result.final_score, "eligible": result.eligible, "result_id": compatibility.result_id}
         except Exception as exc:  # pragma: no cover - platform guard
             logger.exception("Candidate processing failed: %s", candidate_id)
+            if resume_document and hasattr(resume_document, "resume_id"):
+                self.resume_repo.update_status(resume_document.resume_id, "failed")
             self.audit_repo.write(event_type="PROCESSING_FAILED", stage="failed", status="failed", batch_id=str(batch_id), candidate_id=str(candidate_id), message=str(exc))
             return {"candidate_id": candidate_id, "status": ProcessingStatus.FAILED.value, "error": str(exc)}

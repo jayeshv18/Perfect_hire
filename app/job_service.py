@@ -28,7 +28,7 @@ class JobService:
     def update_job(self, job_id: str, **updates: Any) -> Any:
         return self.jobs.update_job(job_id, **updates)
 
-    def add_requirement(self, *, job_id: str, name: str, category: str, requirement_type: str = "skill", mandatory_or_preferred: str = "mandatory", importance: float = 1.0, description: str | None = None) -> Any:
+    def add_requirement(self, *, job_id: str, name: str, category: str, requirement_type: str = "skill", mandatory_or_preferred: str = "mandatory", importance: float = 1.0, description: str | None = None, requirement_id: str | None = None) -> Any:
         return self.requirements.add_requirement(
             job_id=job_id,
             name=name,
@@ -37,6 +37,7 @@ class JobService:
             mandatory_or_preferred=mandatory_or_preferred,
             importance=importance,
             description=description,
+            requirement_id=requirement_id,
         )
 
     def get_requirements(self, job_id: str) -> list[Any]:

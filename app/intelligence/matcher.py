@@ -69,6 +69,9 @@ class MatchingEngine:
             best_ev = max(evidences, key=lambda e: e.confidence * e.relevance * e.recency)
             evidence_text = best_ev.text
             relevance = best_ev.relevance
+        else:
+            # Evidence Graph is authoritative. No evidence means it's missing.
+            match_type = MatchType.MISSING
         
         if match_type == MatchType.MISSING:
             similarity = 0.0

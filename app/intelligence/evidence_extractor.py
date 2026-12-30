@@ -12,7 +12,19 @@ class EvidenceExtractor:
         seen_sentences = set()
 
         for skill in skills:
-            skill_name = skill.canonical_name.lower()
+            skill_name = skill.canonical_name.lower().strip()
+            if not skill_name:
+                continue
+            
+            re.compile(rf'\b{re.escape(skill_name)}\b', re.IGNORECASE)
+            # Some aliases for better matching e.g. background workers -> background worker
+            aliases = [skill_name]
+            if skill_name.endswith('s'):
+                aliases.append(skill_name[:-1])
+            if '_' in skill_name:
+                aliases.append(skill_name.replace('_', ' '))
+                
+            alias_patterns = [re.compile(rf'\b{re.escape(a)}\b', re.IGNORECASE) for a in aliases]
             
             for section_name, section_text in sections.items():
                 # Simple sentence split
@@ -22,7 +34,9 @@ class EvidenceExtractor:
                     if not sentence:
                         continue
                         
-                    if skill_name in sentence.lower():
+                    matched = any(p.search(sentence) for p in alias_patterns)
+                    
+                    if matched:
                         # Determine recency and relevance heuristics based on section
                         recency = 0.9 if section_name == "experience" else 0.5
                         relevance = 0.9 if section_name in ["experience", "projects"] else 0.6

@@ -63,7 +63,7 @@ def test_real_end_to_end_pipeline(tmp_path):
         assert len(resumes) == 1
         r = resumes[0]
         
-        result = compat_repo.get_result_by_candidate(str(r.candidate_id))
+        result = compat_repo.get_result_by_candidate(str(r.candidate_id), batch_id)
         assert result is not None
         assert result.final_score > 0
         

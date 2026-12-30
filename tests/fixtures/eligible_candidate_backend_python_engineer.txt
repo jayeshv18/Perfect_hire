@@ -1,0 +1,47 @@
+Alex Backend
+Backend Python Engineer
+
+SKILLS
+- Languages/Frameworks: Python, FastAPI, asynchronous Python.
+- Databases: PostgreSQL, SQL, database design.
+- Infrastructure: AWS, Docker, Kubernetes, Linux, containerization, shell scripting, CI/CD, production deployment.
+- Quality/Architecture: API design, REST, HTTP, unit tests, integration tests, code reviews, debugging, performance, reliability, background workers, Git.
+- Observability/Monitoring: Prometheus, Grafana, OpenTelemetry, monitoring.
+
+EXPERIENCE
+
+Senior Backend Engineer | TechCorp | 2021 - Present
+- Developed high-performance backend microservices using Python and FastAPI. Built REST APIs using HTTP protocols for low latency.
+- Orchestrated database design using PostgreSQL and advanced SQL for complex data pipelines.
+- Improved reliability and performance by integrating background workers and asynchronous Python processing.
+- Setup comprehensive observability and monitoring using Prometheus, Grafana, and OpenTelemetry.
+- Implemented robust CI/CD pipelines including unit tests, integration tests, and strict code reviews.
+- Managed containerization and production deployment using Docker, Linux, and Kubernetes.
+- Wrote extensive shell scripting to automate AWS cloud infrastructure provisioning.
+- Handled advanced debugging, ensuring system stability. Focus on API design.
+- Maintained version control with Git, ensuring smooth collaboration.
+
+Backend Engineer | DataSys | 2018 - 2021
+- Scaled Python and FastAPI applications handling millions of HTTP requests via REST interfaces.
+- Optimized PostgreSQL database design with raw SQL tuning for maximum performance.
+- Built background workers with asynchronous Python to improve overall system reliability.
+- Deployed monitoring and observability stacks with Prometheus, Grafana, and OpenTelemetry.
+- Automated containerization and production deployment pipelines to AWS via CI/CD.
+- Enforced quality through unit tests, integration tests, code reviews, and meticulous debugging.
+- Designed Kubernetes clusters on Linux, utilizing shell scripting for daily operations.
+- Led API design initiatives for core services.
+- Managed large codebases using Git for source control.
+
+Software Engineer | StartUp Inc | 2015 - 2018
+- Authored core logic in Python and FastAPI for new REST APIs using HTTP.
+- Executed database design migrations in PostgreSQL, writing complex SQL queries.
+- Ensured performance and reliability via background workers and asynchronous Python frameworks.
+- Configured Linux servers with monitoring and observability dashboards in Prometheus, Grafana, and OpenTelemetry.
+- Streamlined CI/CD workflows, reducing failures through mandatory unit tests, integration tests, code reviews, and debugging.
+- Containerized legacy applications using Docker for production deployment on AWS and Kubernetes.
+- Managed server administration with shell scripting.
+- Contributed to internal API design standards.
+- Leveraged Git for branching strategies and deployment tracking.
+
+
+Skills: unit testing, integration testing

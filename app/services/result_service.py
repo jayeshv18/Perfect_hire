@@ -37,5 +37,8 @@ class ResultService:
     def save_counterfactual(self, **kwargs: Any) -> Any:
         return self.counterfactual.save_counterfactual(**kwargs)
 
-    def save_interview(self, **kwargs: Any) -> Any:
-        return self.interview.save_interview(**kwargs)
+    def create_interview_set(self, **kwargs: Any) -> Any:
+        return self.interview.create_interview_set(**kwargs)
+
+    def save_interview_questions(self, **kwargs: Any) -> Any:
+        return self.interview.save_interview_questions(**kwargs)

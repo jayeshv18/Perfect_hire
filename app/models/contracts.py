@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class ProcessingStatus(StrEnum):
@@ -172,6 +172,16 @@ class JobRequirement(BaseModel):
     description: str | None = None
     mandatory_or_preferred: str = "mandatory"
 
+    @model_validator(mode="after")
+    def sync_mandatory(self) -> JobRequirement:
+        if self.mandatory_or_preferred.lower() == "preferred":
+            self.mandatory = False
+        return self
+
+
+class AnalysisIntegrityError(Exception):
+    """Exception raised when intelligence pipeline data integrity invariants are violated."""
+
 
 class JobProfile(BaseModel):
     job_id: UUID = Field(default_factory=uuid4)
@@ -209,14 +219,14 @@ class SkillGap(BaseModel):
 
 
 class ScoreBreakdown(BaseModel):
-    skill_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    experience_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    education_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    responsibility_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    domain_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    certification_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    semantic_score: float = Field(default=0.0, ge=0.0, le=100.0)
-    preferred_score: float = Field(default=0.0, ge=0.0, le=100.0)
+    skill_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    experience_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    education_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    responsibility_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    domain_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    certification_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    semantic_score: float | None = Field(default=None, ge=0.0, le=100.0)
+    preferred_score: float | None = Field(default=None, ge=0.0, le=100.0)
     final_score: float = Field(default=0.0, ge=0.0, le=100.0)
 
 
@@ -253,6 +263,7 @@ class CompatibilityResult(BaseModel):
     compatibility_score: float = Field(default=0.0, ge=0.0, le=100.0)
     final_score: float = Field(default=0.0, ge=0.0, le=100.0)
     eligible: bool = False
+    mandatory_requirements_satisfied: bool = False
     matching_skills: list[str] = Field(default_factory=list)
     missing_skills: list[str] = Field(default_factory=list)
     partial_skills: list[str] = Field(default_factory=list)
@@ -268,6 +279,10 @@ class CompatibilityResult(BaseModel):
 
 class CandidateResult(CompatibilityResult):
     candidate_profile: CandidateProfile | None = None
+    raw_matches: list[RequirementMatch] = Field(default_factory=list)
+    extracted_skill_count: int = 0
+    verified_jd_skill_count: int = 0
+    evidence_backed_skill_count: int = 0
 
 
 class BatchResult(BaseModel):

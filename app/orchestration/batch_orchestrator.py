@@ -49,6 +49,8 @@ class BatchOrchestrator:
             
             for resume in resume_documents:
                 try:
+                    if hasattr(resume, '_sa_instance_state'):
+                        resume = db.merge(resume)
                     result = worker.process_candidate(
                         candidate_id=str(resume.candidate_id),
                         batch_id=str(batch_id),
@@ -57,13 +59,23 @@ class BatchOrchestrator:
                     )
                     processed.append(result)
                 except Exception as e:
-                    logger.exception(f"Failed to process candidate {resume.candidate_id}")
+                    logger.exception(f"Failed to process candidate {getattr(resume, 'candidate_id', 'unknown')}")
                     processed.append({
-                        "candidate_id": str(resume.candidate_id),
+                        "candidate_id": str(getattr(resume, 'candidate_id', 'unknown')),
                         "status": ProcessingStatus.FAILED.value,
                         "error": str(e)
                     })
                     
+            from app.database.models import BatchAnalysis
+            batch_record = db.get(BatchAnalysis, batch_id)
+            if batch_record:
+                batch_record.total_candidates = len(processed)
+                batch_record.processed_candidates = sum(1 for p in processed if p["status"] == "completed")
+                batch_record.failed_candidates = sum(1 for p in processed if p["status"] == "failed")
+                batch_record.eligible_candidates = sum(1 for p in processed if p.get("eligible", False))
+                batch_record.ineligible_candidates = sum(1 for p in processed if p["status"] == "completed" and not p.get("eligible", False))
+                db.commit()
+            
             batch_service.update_status(batch_id, "completed")
             
         return processed

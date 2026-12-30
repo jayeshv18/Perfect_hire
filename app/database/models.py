@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -25,7 +26,9 @@ class User(Base):
     user_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     role: Mapped[str] = mapped_column(String(50), default="recruiter")
+    candidate_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
     jobs: Mapped[list[Job]] = relationship(back_populates="created_by_user")
@@ -182,6 +185,9 @@ class CandidateSkillRecord(Base):
 
 class RequirementMatchRecord(Base):
     __tablename__ = "requirement_matches"
+    __table_args__ = (
+        UniqueConstraint("candidate_id", "batch_id", "requirement_id", name="uq_requirement_match"),
+    )
 
     match_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     requirement_id: Mapped[str] = mapped_column(ForeignKey("job_requirements.requirement_id"), nullable=False, index=True)
@@ -270,7 +276,18 @@ class InterviewQuestion(Base):
     question_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     interview_id: Mapped[str] = mapped_column(ForeignKey("interview_sets.interview_id"), nullable=False, index=True)
     question: Mapped[str] = mapped_column(Text, nullable=False)
+    options_json: Mapped[str] = mapped_column(Text, default="[]") # JSON array of {id, text}
+    correct_option_id: Mapped[str] = mapped_column(String(255), default="")
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    level: Mapped[int] = mapped_column(Integer, default=1)
     category: Mapped[str] = mapped_column(String(100), default="TECHNICAL")
+    target_skill: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    target_requirement_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    source_evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    rag_source_ids: Mapped[str] = mapped_column(Text, default="[]")
+    generation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    expected_concepts: Mapped[str] = mapped_column(Text, default="[]")
+    evaluation_rubric: Mapped[str | None] = mapped_column(Text, nullable=True)
     source: Mapped[str] = mapped_column(String(100), default="generated")
     difficulty: Mapped[str] = mapped_column(String(50), default="medium")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
@@ -311,3 +328,41 @@ class AuditLog(Base):
 
     batch: Mapped[BatchAnalysis | None] = relationship(back_populates="audit_logs")
     candidate: Mapped[Candidate | None] = relationship(back_populates="audit_logs")
+
+
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    session_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+class AssessmentAttempt(Base):
+    __tablename__ = "assessment_attempts"
+
+    attempt_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False, index=True)
+    candidate_id: Mapped[str] = mapped_column(ForeignKey("candidates.candidate_id"), nullable=False, index=True)
+    interview_id: Mapped[str] = mapped_column(ForeignKey("interview_sets.interview_id"), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(50), default="NOT_STARTED") # NOT_STARTED, IN_PROGRESS, SUBMITTED, EVALUATED, COMPLETED, EXPIRED, ABANDONED, EVALUATION_FAILED
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    score: Mapped[float] = mapped_column(Float, default=0.0)
+    total_questions: Mapped[int] = mapped_column(Integer, default=0)
+    correct_answers: Mapped[int] = mapped_column(Integer, default=0)
+
+class AssessmentAnswer(Base):
+    __tablename__ = "assessment_answers"
+    __table_args__ = (
+        UniqueConstraint("attempt_id", "question_id", name="uq_attempt_question"),
+    )
+
+    answer_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("assessment_attempts.attempt_id"), nullable=False, index=True)
+    question_id: Mapped[str] = mapped_column(ForeignKey("interview_questions.question_id"), nullable=False, index=True)
+    selected_option_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_correct: Mapped[bool] = mapped_column(Boolean, default=False)
+    answered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))

@@ -38,16 +38,26 @@ class ScoringEngine:
         semantic_score = self._compute_component_score(mandatory_matches, "semantic")
         preferred_score = self._compute_component_score(preferred_matches, None)
 
-        final_score = (
-            (skill_score * self.WEIGHTS["skill"]) +
-            (experience_score * self.WEIGHTS["experience"]) +
-            (responsibility_score * self.WEIGHTS["responsibility"]) +
-            (education_score * self.WEIGHTS["education"]) +
-            (domain_score * self.WEIGHTS["domain"]) +
-            (semantic_score * self.WEIGHTS["semantic"]) +
-            (certification_score * self.WEIGHTS["certification"]) +
-            (preferred_score * self.WEIGHTS["preferred"])
-        ) / 100.0
+        scores_and_weights = [
+            (skill_score, self.WEIGHTS["skill"]),
+            (experience_score, self.WEIGHTS["experience"]),
+            (responsibility_score, self.WEIGHTS["responsibility"]),
+            (education_score, self.WEIGHTS["education"]),
+            (domain_score, self.WEIGHTS["domain"]),
+            (semantic_score, self.WEIGHTS["semantic"]),
+            (certification_score, self.WEIGHTS["certification"]),
+            (preferred_score, self.WEIGHTS["preferred"]),
+        ]
+
+        achieved = 0.0
+        total_applicable_weight = 0.0
+
+        for score_val, weight in scores_and_weights:
+            if score_val is not None:
+                achieved += score_val * weight
+                total_applicable_weight += weight
+
+        final_score = (achieved / total_applicable_weight) if total_applicable_weight > 0 else 0.0
 
         return ScoreBreakdown(
             skill_score=skill_score,
@@ -61,10 +71,10 @@ class ScoringEngine:
             final_score=final_score
         )
         
-    def _compute_component_score(self, matches: list[tuple[Any, Any]], category_filter: str | None) -> float:
+    def _compute_component_score(self, matches: list[tuple[Any, Any]], category_filter: str | None) -> float | None:
         filtered = [m for r, m in matches if category_filter is None or r.category.lower() == category_filter]
         if not filtered:
-            return 100.0
+            return None
             
         total_weight = 0.0
         achieved = 0.0
@@ -87,4 +97,4 @@ class ScoringEngine:
                 
             achieved += score_for_req * weight
             
-        return (achieved / total_weight) * 100.0 if total_weight > 0 else 100.0
+        return (achieved / total_weight) * 100.0 if total_weight > 0 else None

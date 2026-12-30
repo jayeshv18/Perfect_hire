@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.6.0 -- /home/jay/Desktop/resume_job_platform/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/jay/Desktop/resume_job_platform
+configfile: pyproject.toml
+plugins: cov-6.3.0, anyio-4.15.1
+collecting ... warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+
+----------------------------- live log collection ------------------------------
+INFO     faiss.loader:loader.py:145 Loading faiss with AVX512 support.
+INFO     faiss.loader:loader.py:151 Could not load library with AVX512 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx512'")
+INFO     faiss.loader:loader.py:160 Loading faiss with AVX2 support.
+INFO     faiss.loader:loader.py:166 Could not load library with AVX2 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx2'")
+INFO     faiss.loader:loader.py:186 Loading faiss.
+INFO     faiss.loader:loader.py:189 Successfully loaded faiss.
+collected 1 item
+
+tests/integration/test_assessment.py::test_assessment_generation 
+-------------------------------- live log call ---------------------------------
+WARNING  app.intelligence.interview_generator:interview_generator.py:50 Failed to generate mock interview: Expecting value: line 1 column 1 (char 0)
+INFO     app.ai.mock_assessment:mock_assessment.py:40 [2026-09-23T13:03:49.446728] 4. Embedding model initialization START
+INFO     app.ai.mock_assessment:mock_assessment.py:46 [2026-09-23T13:03:49.447245] 4. Embedding model initialization END. Elapsed: 0.00s
+INFO     app.integrations.assessment_service:assessment_service.py:26 [2026-09-23T13:03:49.447346] 1. AssessmentService.generate_assessment_for_candidate START for 04a397a5-8f21-460c-a02f-4018fd1a503f
+INFO     app.integrations.assessment_service:assessment_service.py:28 [2026-09-23T13:03:49.447399] 2. Job/profile loading START
+INFO     app.integrations.assessment_service:assessment_service.py:69 [2026-09-23T13:03:49.454761] 2. Job/profile loading END. Elapsed: 0.01s
+INFO     app.ai.mock_assessment:mock_assessment.py:234 [2026-09-23T13:03:49.461676] 3. FAISS retrieval START for Level 1 (items: 3)
+INFO     sentence_transformers.base.model:model.py:190 No device provided, using cuda:0
+INFO     sentence_transformers.base.model:model.py:1022 Loading SentenceTransformer model from sentence-transformers/all-MiniLM-L6-v2.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9899.03it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  5.05it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  5.05it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 331.99it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 345.84it/s]
+INFO     app.ai.mock_assessment:mock_assessment.py:260 [2026-09-23T13:03:49.937689] 3. FAISS retrieval END for Level 1. Elapsed: 0.48s
+INFO     app.ai.mock_assessment:mock_assessment.py:266 [2026-09-23T13:03:49.937824] 5. Level 1 Qwen3 call START (batch size: 3)
+INFO     app.ai.mock_assessment:mock_assessment.py:276 [2026-09-23T13:03:56.689021] 5. Level 1 Qwen3 call END. Elapsed: 6.75s, length: 761
+INFO     app.ai.mock_assessment:mock_assessment.py:283 [2026-09-23T13:03:56.689194] 8. JSON parsing & 9. Question validation START for Level 1
+INFO     app.ai.mock_assessment:mock_assessment.py:286 [2026-09-23T13:03:56.689306] 8. JSON parsing & 9. Question validation END. Elapsed: 0.00s
+INFO     app.ai.mock_assessment:mock_assessment.py:234 [2026-09-23T13:03:56.689366] 3. FAISS retrieval START for Level 2 (items: 4)
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 243.11it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 318.11it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 324.03it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 308.13it/s]
+INFO     app.ai.mock_assessment:mock_assessment.py:260 [2026-09-23T13:03:56.709396] 3. FAISS retrieval END for Level 2. Elapsed: 0.02s
+INFO     app.ai.mock_assessment:mock_assessment.py:266 [2026-09-23T13:03:56.709537] 6. Level 2 Qwen3 call START (batch size: 4)

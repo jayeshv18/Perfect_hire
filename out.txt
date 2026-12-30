@@ -1,0 +1,69 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.6.0
+rootdir: /home/jay/Desktop/resume_job_platform
+configfile: pyproject.toml
+plugins: cov-6.3.0, anyio-4.15.1
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+collected 4 items
+
+tests/integration/test_intelligence_integrity.py 
+
+==== DUMMY CANDIDATE ====
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7415.77it/s]
+
+REQUIREMENT ANALYSIS
+
+Requirement          | Candidate Evidence             | Match      | Confidence
+--------------------------------------------------------------------------------
+experience           | No evidence                    | MISSING    | 0.00
+education            | No evidence                    | MISSING    | 0.00
+
+COMPONENTS
+
+Skill           : N/A (Not Applicable)
+Experience      : 0.00
+Responsibility  : N/A (Not Applicable)
+Education       : 0.00
+Domain          : N/A (Not Applicable)
+Semantic        : N/A (Not Applicable)
+Certification   : N/A (Not Applicable)
+Preferred       : N/A (Not Applicable)
+
+FINAL SCORE: 0.00
+ELIGIBILITY: False
+HARD FAILURES: ['Missing requirement: experience', 'Missing requirement: education']
+
+
+==== REAL CANDIDATE ====
+
+REQUIREMENT ANALYSIS
+
+Requirement          | Candidate Evidence             | Match      | Confidence
+--------------------------------------------------------------------------------
+experience           | No evidence                    | MISSING    | 0.00
+education            | No evidence                    | MISSING    | 0.00
+
+COMPONENTS
+
+Skill           : N/A (Not Applicable)
+Experience      : 0.00
+Responsibility  : N/A (Not Applicable)
+Education       : 0.00
+Domain          : N/A (Not Applicable)
+Semantic        : N/A (Not Applicable)
+Certification   : N/A (Not Applicable)
+Preferred       : N/A (Not Applicable)
+
+FINAL SCORE: 0.00
+ELIGIBILITY: False
+HARD FAILURES: ['Missing requirement: experience', 'Missing requirement: education']
+....
+
+=============================== warnings summary ===============================
+tests/integration/test_intelligence_integrity.py::test_dummy_vs_real_integrity
+tests/integration/test_intelligence_integrity.py::test_dummy_vs_real_integrity
+  /home/jay/Desktop/resume_job_platform/.venv/lib/python3.12/site-packages/pydantic/main.py:263: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 4 passed, 2 warnings in 138.67s (0:02:18) ===================

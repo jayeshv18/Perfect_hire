@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.6.0
+rootdir: /home/jay/Desktop/resume_job_platform
+configfile: pyproject.toml
+plugins: cov-6.3.0, anyio-4.15.1
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+collected 4 items
+
+tests/integration/test_intelligence_integrity.py F...
+
+=================================== FAILURES ===================================
+_________________________ test_dummy_vs_real_integrity _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-jay/pytest-31/test_dummy_vs_real_integrity0')
+
+    @pytest.mark.integration
+    def test_dummy_vs_real_integrity(tmp_path):
+        unified_service = UnifiedAnalysisService()
+    
+        jd_path = tmp_path / "jd.txt"
+        jd_path.write_text(DUMMY_JD)
+    
+        dummy_res_path = tmp_path / "dummy_res.txt"
+        dummy_res_path.write_text(DUMMY_RESUME)
+    
+        real_res_path = tmp_path / "real_res.txt"
+        real_res_path.write_text(RICH_RESUME_TEXT)
+    
+        job_profile = unified_service.intelligence.process_job_document(str(jd_path))
+        # 3. Number of JobRequirements > 0
+>       assert len(job_profile.requirements) >= 5, "JobRequirements must extract at least 5 skills/reqs from dummy JD"
+E       AssertionError: JobRequirements must extract at least 5 skills/reqs from dummy JD
+E       assert 3 >= 5
+E        +  where 3 = len([JobRequirement(requirement_id=UUID('98fb100c-6acc-4ddd-ac85-2d4503725f57'), name='experience', category='experience',...skill', mandatory=True, importance=100.0, normalized_skill=None, description=None, mandatory_or_preferred='mandatory')])
+E        +    where [JobRequirement(requirement_id=UUID('98fb100c-6acc-4ddd-ac85-2d4503725f57'), name='experience', category='experience',...skill', mandatory=True, importance=100.0, normalized_skill=None, description=None, mandatory_or_preferred='mandatory')] = JobProfile(job_id=UUID('c0915f36-3a84-4470-9f6c-3597624ac224'), title='Senior Python Engineer', domain='Software Engin...ndatory')], responsibilities=['Design scalable APIs', 'manage deployments', 'mentor juniors'], certifications=['None']).requirements
+
+tests/integration/test_intelligence_integrity.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_intelligence_integrity.py::test_dummy_vs_real_integrity
+========================= 1 failed, 3 passed in 50.64s =========================

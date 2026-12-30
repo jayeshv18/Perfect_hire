@@ -12,6 +12,7 @@ Pillow<12,>=10.2
 
 [ai]
 sentence-transformers<6,>=3
+faiss-cpu<2,>=1.7
 
 [dev]
 pytest<9,>=8
